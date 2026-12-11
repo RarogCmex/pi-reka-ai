@@ -21,8 +21,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      # The pinned compiler comes from devDependencies (the host bundles its own,
+      # but a CI run must not depend on which one that is).
+      - name: Install dev dependencies
+        run: npm ci
       # The plugin is loaded by pi, which aliases pi-ai to its own copy — so the
       # host is installed here and linked, exactly as a developer does locally.
+      # This must come AFTER npm ci: installing packages removes the symlinks.
       - name: Install the host (latest pi)
         run: npm install --global @earendil-works/pi-coding-agent
       - name: Link the host into node_modules
