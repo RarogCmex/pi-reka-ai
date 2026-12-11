@@ -1,0 +1,40 @@
+{
+  "name": "@rarogcmex/pi-reka-ai",
+  "version": "0.1.0",
+  "description": "Reka AI provider for pi — eleven chat models (16K–1M windows) with USD pricing from the gateway's own listing, a measured reasoning_effort control, streaming usage accounting, automatic prefix cache, /login with a zero-inference key check.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-coding-agent",
+    "reka",
+    "reka-ai",
+    "openai-compat"
+  ],
+  "scripts": {
+    "test": "node --test --import ./test/no-network.ts 'test/*.test.ts'",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm test",
+    "live": "node live/check.ts",
+    "live:billed": "node live/check.ts --billed",
+    "link": "node scripts/link-pi.mjs"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    }
+  }
+}
