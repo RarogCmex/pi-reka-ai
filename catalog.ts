@@ -119,6 +119,14 @@ export interface CatalogEntry {
   input: ("text" | "image")[];
   thinking: ThinkingControl;
   usd: UsdPrice;
+  /**
+   * Placement in the picker. pi sorts similar matches by `rank` (lower first)
+   * and shows `label` next to the id, so a model that is the wrong tool for a
+   * coding agent can stay selectable without being the default a fuzzy match
+   * lands on. Only demoted entries carry these.
+   */
+  rank?: number;
+  label?: string;
   /** Free-text caveat surfaced in the README; pi's Model has no notes field. */
   note?: string;
 }
@@ -156,7 +164,13 @@ export const CATALOG: readonly CatalogEntry[] = [
     input: ["text", "image"],
     thinking: { kind: "none" },
     usd: { input: 0.1, output: 0.1, cacheRead: 0 },
-    note: "no reasoning at all; 16K window — the smallest here, so a bad default",
+    // A 7B vision-language model built for image understanding, video analysis
+    // and object detection (huggingface.co/RekaAI/reka-edge-2603, read
+    // 2026-12-11). Not a coding model: demoted, not hidden — it is genuinely the
+    // right tool for a screenshot or a video frame.
+    rank: 1,
+    label: "vision / video, 7B — not for code",
+    note: "no reasoning at all; 16K window and a vision-first 7B — never a default for code",
   },
   {
     id: "deepseek41-flash-20261017",
@@ -186,6 +200,11 @@ export const CATALOG: readonly CatalogEntry[] = [
     input: ["text"],
     thinking: EFFORT_ALWAYS,
     usd: { input: 0.1, output: 0.2, cacheRead: 0 },
+    // A 21B English-only reasoner from Reka's previous generation
+    // (huggingface.co/RekaAI/reka-flash-3, read 2026-12-11); its own model card
+    // says it is not for knowledge-intensive work. Kept selectable, demoted.
+    rank: 1,
+    label: "legacy 21B, English-only",
     note: "always reasons (reasoning_content at every level); off is hidden",
   },
   {
@@ -205,7 +224,11 @@ export const CATALOG: readonly CatalogEntry[] = [
     input: ["text"],
     thinking: EFFORT_ALWAYS,
     usd: { input: 1.0, output: 3.0, cacheRead: 0.03 },
-    note: "always reasons; most expensive model here — off is hidden",
+    // Amazon's frontier open-weights model for software engineering and agentic
+    // workflows: 1.1T params MoE / 55B active, 1M window, 74.2% DeepSWE, 46.2%
+    // Terminal-Bench 4.0 (huggingface.co/Amazon-FMR/Ergo, read 2026-12-11).
+    // Bedrock prices it at $1 / $3 / $0.03 per 1M — identical to this listing.
+    note: "always reasons; SWE/agentic specialists' model at premium price — off is hidden",
   },
   {
     id: "kimi-k3.1-pro",

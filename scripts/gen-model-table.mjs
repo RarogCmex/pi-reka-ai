@@ -33,15 +33,19 @@ const usd = (value) => `$${value.toFixed(3)}`;
 
 const rows = CATALOG.map((entry) => {
   const input = entry.input.includes("image") ? "text, image" : "text";
-  return `| \`${entry.id}\` | ${entry.name} | ${thinking(entry)} | ${input} | ${entry.contextWindow.toLocaleString("en-US")} | ${entry.maxTokens.toLocaleString("en-US")} | ${usd(entry.usd.input)} | ${usd(entry.usd.output)} | ${usd(entry.usd.cacheRead)} |`;
+  const placement = entry.rank !== undefined ? `demoted: ${entry.label ?? ""}` : "default";
+  return `| \`${entry.id}\` | ${entry.name} | ${thinking(entry)} | ${input} | ${entry.contextWindow.toLocaleString("en-US")} | ${entry.maxTokens.toLocaleString("en-US")} | ${usd(entry.usd.input)} | ${usd(entry.usd.output)} | ${usd(entry.usd.cacheRead)} | ${placement} |`;
 }).join("\n");
 
 const table = [
   START,
   "",
-  "| id | name | thinking | input | context | max output | $/M in | $/M out | $/M cache-read |",
-  "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+  "| id | name | thinking | input | context | max output | $/M in | $/M out | $/M cache-read | picker |",
+  "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
   rows,
+  "",
+  "`demoted` entries stay selectable but sort below their siblings and carry the",
+  "label in `/model`; a fuzzy `--model reka/…` will not land on them first.",
   "",
   END,
 ].join("\n");

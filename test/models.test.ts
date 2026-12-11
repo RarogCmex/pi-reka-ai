@@ -56,6 +56,15 @@ describe("entryToModel", () => {
     }
   });
 
+  test("rank and label reach the Model, and nothing else gains them", () => {
+    const models = new Map(buildModels(DEFAULT_BASE_URL).map((m) => [m.id, m]));
+    assert.equal(models.get("reka-edge-2603")?.rank, 1);
+    assert.match(models.get("reka-edge-2603")?.label ?? "", /vision/i);
+    assert.equal(models.get("reka-flash-3")?.rank, 1);
+    assert.equal(models.get("deepseek41-flash")?.rank, undefined);
+    assert.equal(models.get("deepseek41-flash")?.label, undefined);
+  });
+
   test("the model count matches the catalog", () => {
     assert.equal(buildModels(DEFAULT_BASE_URL).length, CATALOG.length);
   });

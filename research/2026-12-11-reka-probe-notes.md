@@ -146,7 +146,26 @@ Two harness defects the run exposed, both fixed rather than papered over:
 | error path | `pi -p … --model reka/deepseek41-flash` with a dead key | prints `401: {"message":"Unauthorized","code":"invalid_api_key"}` in **print mode** |
 | agent run | `pi -e …/index.ts -p "Read notes.txt, append 'gamma', tell me the contents" --model reka/deepseek41-flash --thinking off` | read → edit → reply; the file ended `alpha/beta/gamma` and the answer matched |
 
-## 8. What was deliberately not run
+## 8. Agent runs on deepseek41-flash (real pi, 2026-12-11)
+
+Three runs, each in its own temp directory and agent HOME. Numbers below are
+pi's own `usage`/`cost` from the session JSONL, not estimates.
+
+| run | task | tool calls | usage | cost |
+| --- | --- | --- | --- | --- |
+| 1 | read → append → reply on `notes.txt` (`--thinking off`) | not captured (HOME discarded) | — | — |
+| 2 | build `calc.js` + `calc.test.js`, run `node --test`, fix until green | 3 (`write`, `write`, `bash`) — passed first try | 1 294 in / 453 out / 8 832 cache-read | $0.00028 |
+| 3 | a deliberately broken `calc.js` (`mul` implemented as `a+b`): diagnose → fix → re-run | 6 (`bash ls`, `read`, `read`, `bash node --test` → fail, `edit`, `bash node --test` → pass) | 1 952 in / 541 out / **16 384 cache-read** | **$0.000385** |
+
+What the diagnostic run proves that a single-turn probe cannot: the model reads
+its own failing test output, edits the exact line, and re-runs — and pi's cost
+report is computed from this plugin's prices end to end ($0.000385 includes
+16 384 cached input tokens billed at the $0.006/M cache-read rate).
+
+The first billed harness run's `[FAIL] thinking off (reka-flash-3)` and the
+`429 model_at_capacity` on `kimi-k3.1-pro` are recorded in §6.
+
+## 9. What was deliberately not run
 
 - An accepted oversized **prompt** (would cost 10⁵–10⁶ input tokens).
 - Any cap bracket built from accepted calls.

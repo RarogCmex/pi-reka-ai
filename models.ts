@@ -133,6 +133,9 @@ export function entryToModel(entry: CatalogEntry, baseUrl: string): RekaModel {
     cost: toCost(entry),
     contextWindow: entry.contextWindow,
     maxTokens: entry.maxTokens,
+    // Placement is data, not styling: only entries the catalog demotes carry it.
+    ...(entry.rank !== undefined ? { rank: entry.rank } : {}),
+    ...(entry.label !== undefined ? { label: entry.label } : {}),
     compat: { ...CHAT_COMPAT },
   };
 }

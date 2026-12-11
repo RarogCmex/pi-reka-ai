@@ -106,6 +106,33 @@ describe("catalog shape", () => {
     }
   });
 
+  test("placement is data: only demoted entries carry a rank, and always with a label", () => {
+    const demoted = CATALOG.filter((entry) => entry.rank !== undefined);
+    assert.deepEqual(
+      demoted.map((entry) => entry.id).sort(),
+      ["reka-edge-2603", "reka-flash-3"],
+      "the demoted set changed — say why in catalog.ts",
+    );
+    for (const entry of demoted) {
+      // pi sorts by rank (lower first) and shows the label next to the id; a rank
+      // without a label would demote a model silently.
+      assert.ok(entry.rank !== undefined && entry.rank > 0, `${entry.id}: demoted with rank 0`);
+      assert.ok((entry.label ?? "").length > 0, `${entry.id}: demoted without a label`);
+    }
+    for (const entry of CATALOG) {
+      if (entry.label === undefined) assert.equal(entry.rank, undefined, `${entry.id}: label without rank`);
+    }
+  });
+
+  test("the demotions are the models the vendor does not build for code", () => {
+    const byId = new Map(CATALOG.map((entry) => [entry.id, entry]));
+    // Reka Edge is a 7B vision/video model; Reka Flash 3 is the previous
+    // generation 21B English-only reasoner. Both stay selectable — neither is a
+    // default for a coding agent.
+    assert.match(byId.get("reka-edge-2603")?.label ?? "", /vision/i);
+    assert.match(byId.get("reka-flash-3")?.label ?? "", /legacy/i);
+  });
+
   test("the exclusion set is disjoint from the registered catalog", () => {
     for (const id of EXCLUDED_IDS) {
       assert.equal(CATALOG_BY_ID.has(id), false, `${id} is both registered and excluded`);
