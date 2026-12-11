@@ -89,10 +89,12 @@ function effortLevels(off: string | null): ThinkingLevelMap {
 const EFFORT_OFF_NONE: ThinkingControl = { kind: "effort", off: "none", levels: effortLevels("none") };
 
 /**
- * glm5.3-flash inverts the scale's bottom: `none` still reasons (58–101 tokens
- * over three runs) while `minimal` returns 0. So its off token is "minimal" and
- * `minimal` maps there too — the user loses nothing, because on this model
- * "minimal" *is* off.
+ * glm5.3-flash inverts the scale's bottom: `none` still reasons (24–101 tokens
+ * across five runs) while `minimal` is a *near*-off — 0 reasoning tokens in 7 of
+ * 8 measured runs, 11 in the eighth. So its off token is "minimal", and
+ * `minimal` maps there too. The gap between the two regimes (≤11 vs ≥24) is what
+ * makes this a measurement rather than a guess; the harness accepts ≤16 as "off"
+ * and prints the actual number.
  */
 const EFFORT_OFF_MINIMAL: ThinkingControl = {
   kind: "effort",
@@ -223,7 +225,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     input: ["text", "image"],
     thinking: EFFORT_OFF_MINIMAL,
     usd: { input: 0.1, output: 0.3, cacheRead: 0.015 },
-    note: "off token is `minimal` — `none` still reasons on this one (measured)",
+    note: "near-off: `minimal` is 0 reasoning tokens in 7 of 8 runs (11 in the eighth); `none` still reasons 24–101",
   },
   {
     id: "inkling-2-small",

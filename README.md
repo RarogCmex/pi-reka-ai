@@ -63,7 +63,7 @@ that was measured, one `"Say OK."` call per model × {`none`, `minimal`} at
 | Behaviour | Models | Evidence (2026-12-11) |
 | --- | --- | --- |
 | `off` → `none` really stops | qwen3.6-27b, qwen3.8-27b, deepseek41-flash, deepseek41-flash-20261017, glm5.3, kimi-k3.1-pro, inkling-2-small | 0 reasoning tokens at `none`, 10–128 at `minimal` |
-| `off` → `minimal` (**inverted**) | glm5.3-flash | `none` → 58/101/69 reasoning tokens over three runs; `minimal` → 0/0 |
+| `off` → `minimal` (**inverted, near-off**) | glm5.3-flash | `none` → 24–101 reasoning tokens across five runs; `minimal` → 0 in 7 of 8 runs, 11 in the eighth |
 | no off switch exists (`off` hidden) | ergo, reka-flash-3 | `none` → 32/46/56 tokens (ergo); `reasoning_content` non-empty at every level (reka-flash-3) |
 | no reasoning at all | reka-edge-2603 | no `reasoning_content`, no `reasoning_tokens` field in any response |
 
@@ -74,7 +74,10 @@ Consequences worth knowing before you pick a level:
   which on those two models still reasons.
 - **glm5.3-flash** is the trap this table exists for: asking for `none` there
   *increases* thinking. The plugin sends `minimal` for `off`, and `minimal` maps
-  to the same token, so the user loses no capability.
+  to the same token — a **near-off**, not a hard one: 0 reasoning tokens in 7 of
+  8 measured runs, 11 in the eighth. The two regimes are separated by a measured
+  gap (≤11 vs ≥24), which is why the harness accepts ≤16 as "off" and prints the
+  actual number instead of asserting a zero the model does not guarantee.
 - Reasoning tokens bill as output, and reasoning + answer share `max_tokens`.
   A 128-token cap on a thinking model can be spent entirely on reasoning and
   return empty `content` — that is the budget, not a broken model.
@@ -171,7 +174,8 @@ endpoint must not lock a user out of their own plugin.
 | 2026-12-11 | `tsc -p tsconfig.json` against linked pi 1.9.0 / pi-ai 1.9.0 (TypeScript 7.1.0-dev) | 0 errors |
 | 2026-12-11 | `npm test` (75 tests, offline, no-network preload) | 75 pass / 0 fail |
 | 2026-12-11 | `npm run live` (free checks only) | 8 checks passed, 0 accepted calls |
-| 2026-12-11 | `npm run live:billed` | **not run** — the accepted-call batch awaits an explicit go-ahead (see below) |
+| 2026-12-11 | `npm run live:billed` (14 accepted calls) | all checks passed; ledger 14 rows / 285 output tokens / ≈$0.00026 derived |
+| 2026-12-11 | real pi, multi-turn agent run with tools (`reka/deepseek41-flash`, `--thinking off`) | read → append → reply: `notes.txt` ended with `gamma`, answer matched the file |
 
 Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 `research/probes/` (raw response bodies, including the dead cap-oracle sweep).
@@ -193,8 +197,14 @@ Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 - **Per-model rate limits.** The listing's `capacity` block describes fleet
   headroom, not an account quota; the real per-account limit lives in the Reka
   console.
-- **Multi-turn agent behaviour** (reasoning replay, tool loops longer than one
-  round trip, cross-surface session handoff) — not exercised yet.
+- **Tool loops longer than one round trip, and reasoning replay across turns** —
+  a single multi-turn agent run (read → edit → reply) passed; a long tool chain
+  with reasoning enabled was not exercised.
+- **Per-model rate limits** beyond the observed one: `kimi-k3.1-pro` answered
+  `429 model_at_capacity` twice during the billed run and served the third
+  attempt. That is a *model*-level serving limit, not the account's quota; the
+  harness retries twice with backoff and then skips instead of recording a
+  finding.
 
 ## Offline tests
 

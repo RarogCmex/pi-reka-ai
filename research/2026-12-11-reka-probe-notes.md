@@ -59,13 +59,17 @@ One `"Say OK."` call per model at `max_tokens: 128`, reading
 | kimi-k3.1-pro | 0 | 25 | off = none |
 | inkling-2-small | 0 | 58 | off = none |
 | glm5.3 | 0 | 0 | off = none |
-| glm5.3-flash | 58 / 101 / 69 (×3) | 0 / 0 | **inverted** — off = minimal |
+| glm5.3-flash | 59 / 24 (repeat round), 58 / 101 / 69 earlier | 0 ×5 in the repeat round (11 once, in the harness) | **inverted, near-off** — off = minimal |
 | ergo | 32 / 46 / 56 | 34 | forced |
 | reka-flash-3 | (field absent) | (field absent) | forced — `reasoning_content` non-empty at every level |
 | reka-edge-2603 | (field absent) | (field absent) | no reasoning at all |
 
-The `none`≠off result on glm5.3-flash was repeated three times before it became a
-catalog fact (a single sample would have been a hypothesis — pitfalls L44/A27).
+The `none`≠off result on glm5.3-flash was repeated before it became a catalog
+fact (a single sample would have been a hypothesis — pitfalls L44/A27): eight
+`minimal` samples gave 0 reasoning tokens seven times and 11 once, five `none`
+samples gave 24–101. The two regimes do not overlap, so "off" on this model is a
+near-off with a measured boundary at 16 — and the catalog says so rather than
+promising a zero the model will not always deliver.
 
 ## 4. Behavioural probes
 
@@ -110,8 +114,41 @@ The gateway reports no cost field. Rows are listing price × `usage`:
 The two "planned free → accepted" rows are recorded as billed, not as free: a
 probe is free only when it comes back rejected (pitfalls L35).
 
-## 6. What was deliberately not run
+## 6. Billed harness run (2026-12-11, `npm run live:billed`)
+
+Fourteen accepted calls, 285 output tokens, derived spend ≈ $0.00026. Results:
+
+| check | measurement |
+| --- | --- |
+| off-switch readout, 10 reasoning models | `qwen3.6-27b=0`, `qwen3.8-27b=0`, `deepseek41-flash=0`, `deepseek41-flash-20261017=0`, `glm5.3=0`, `kimi-k3.1-pro=0`, `glm5.3-flash=0`, `inkling-2-small=0`; `ergo=30` (forced); `reka-flash-3` reports no counter but 606 chars of `reasoning_content` (forced) |
+| tool round-trip, `glm5.3-flash` | `finish_reason: tool_calls`, `{"city":"Paris"}` |
+| vision, `qwen3.8-27b` | answered `blue` for the generated PNG, `prompt_tokens: 120` |
+| vision control, `reka-flash-3` | `400 "reka-flash-3 is not a multimodal model"` |
+| cache, `deepseek41-flash` | `cached_tokens: 2048` of 2102 |
+
+Two harness defects the run exposed, both fixed rather than papered over:
+
+1. **`reka-flash-3` has no `reasoning_tokens` counter at all** — a forced thinker
+   was being proven by a field the model never sends. The check now accepts
+   `reasoning_tokens > 0` *or* a non-empty `reasoning_content`, which is the
+   signal this gateway actually provides.
+2. **`kimi-k3.1-pro` answered `429 model_at_capacity` twice** and served the
+   third attempt. That is a model-level serving limit, not the account's quota:
+   the harness now retries twice with backoff and, if the model stays full,
+   reports `[SKIP]` with the code instead of a failure — and a skip is never
+   silently counted as a pass.
+
+## 7. Real pi, three passes
+
+| pass | command | result |
+| --- | --- | --- |
+| registration | `pi -e ./index.ts --list-models` with the key | all 11 ids, windows/caps/reasoning flags correct; with no key: 0 rows (pi hides unauthenticated providers — pitfall A12) |
+| error path | `pi -p … --model reka/deepseek41-flash` with a dead key | prints `401: {"message":"Unauthorized","code":"invalid_api_key"}` in **print mode** |
+| agent run | `pi -e …/index.ts -p "Read notes.txt, append 'gamma', tell me the contents" --model reka/deepseek41-flash --thinking off` | read → edit → reply; the file ended `alpha/beta/gamma` and the answer matched |
+
+## 8. What was deliberately not run
 
 - An accepted oversized **prompt** (would cost 10⁵–10⁶ input tokens).
 - Any cap bracket built from accepted calls.
-- Multi-turn agent runs, reasoning replay, per-account rate-limit measurement.
+- A long tool chain with reasoning enabled (reasoning replay across many turns).
+- Per-account rate-limit measurement (the console owns that number).
