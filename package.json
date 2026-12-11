@@ -8,6 +8,14 @@
   "engines": {
     "node": ">=22.19.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RarogCmex/pi-reka-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RarogCmex/pi-reka-ai/issues"
+  },
+  "homepage": "https://github.com/RarogCmex/pi-reka-ai#readme",
   "keywords": [
     "pi-package",
     "pi",
@@ -29,6 +37,9 @@
     "extensions": [
       "./index.ts"
     ]
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"

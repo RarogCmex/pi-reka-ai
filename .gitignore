@@ -1,4 +1,6 @@
 node_modules/
 secret.env
 *.env
+.DS_Store
+*.log
 research/raw/

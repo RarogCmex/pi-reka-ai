@@ -1,0 +1,37 @@
+# Offline suite only: no provider key exists in CI, and `npm test` is designed to
+# pass without one (the no-network preload makes a dial-out a failure, not a
+# hang). The live harnesses are run locally with a key: `npm run live` and
+# `npm run live:billed`.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # The plugin is loaded by pi, which aliases pi-ai to its own copy — so the
+      # host is installed here and linked, exactly as a developer does locally.
+      - name: Install the host (latest pi)
+        run: npm install --global @earendil-works/pi-coding-agent
+      - name: Link the host into node_modules
+        run: |
+          node scripts/link-pi.mjs
+          pi --version
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Offline tests
+        run: npm test
+      - name: README model table is current
+        run: node scripts/gen-model-table.mjs --check

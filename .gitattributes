@@ -1,0 +1,4 @@
+# Normalise line endings so a Windows checkout does not fail the suite on CRLF.
+* text=auto eol=lf
+*.png binary
+*.json text eol=lf

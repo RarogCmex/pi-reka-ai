@@ -7,9 +7,15 @@ model, streaming usage accounting, the automatic prefix cache priced at the
 listing's cache-read rate, and `/login` with a zero-inference key check.
 
 ```bash
-pi install ~/pi-plugins/pi-reka-ai     # or: pi -e ./index.ts for a one-off
-/login reka                            # or export REKA_API_KEY=…
+pi install ~/pi-plugins/pi-reka-ai              # local checkout
+pi install git:github.com/RarogCmex/pi-reka-ai  # or straight from the repo
+/login reka                                     # or export REKA_API_KEY=…
 ```
+
+CI runs the offline suite on Node 22 and 24 (`.github/workflows/ci.yml`): it
+installs the host, links it the way a developer does (`scripts/link-pi.mjs`),
+typechecks, runs `npm test` and checks that the model table below still matches
+`catalog.ts`. No key is needed — `npm test` fails if anything dials out.
 
 Built against **pi 1.9.0 / pi-ai 1.9.0** (typecheck against the linked host,
 75 offline tests, live harness green on 2026-12-11).
@@ -224,6 +230,7 @@ endpoint must not lock a user out of their own plugin.
 | 2026-12-11 | real pi, multi-turn agent run with tools (`reka/deepseek41-flash`, `--thinking off`) | read → append → reply: `notes.txt` ended with `gamma`, answer matched the file |
 | 2026-12-11 | real pi, **diagnostic** agent run (`reka/deepseek41-flash`): a `calc.js` with `mul` written as `a+b` | 6 tool calls — `bash ls` → `read` ×2 → `bash node --test` (fails) → `edit` → `bash node --test` (passes); pi's own cost report for the turn: **$0.000385** (1 952 in / 541 out / 16 384 cache-read) |
 | 2026-12-11 | real pi, build-from-scratch agent run (`reka/deepseek41-flash`) | 3 tool calls (write ×2 + bash), 3/3 checks green on the first run, $0.00028 per turn |
+| 2026-12-11 | real pi, **8-tool-call agent run with thinking on** (`reka/glm5.3-flash`, resolved level `medium`) | read ×4 → bash (`node --test`, fails) → edit `src/util.js` → bash (green) → write `TODO.md`; 17 messages, 13 746 in / 944 out / 11 520 cache-read, **$0.001831**; the model rewrote `slugify` and noted *why* the slice order mattered |
 | 2026-12-11 | cache TTL probe, 3 models (54 calls, 577 078 input tokens of which 479 296 cached) | hits at every interval 2→40 min and again at ≈50 min; block = `floor(prompt/128)*128` verified at three sizes; ≈$0.0227 |
 
 Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
@@ -250,9 +257,8 @@ Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 - **Per-model rate limits.** The listing's `capacity` block describes fleet
   headroom, not an account quota; the real per-account limit lives in the Reka
   console.
-- **Tool loops longer than one round trip, and reasoning replay across turns** —
-  a single multi-turn agent run (read → edit → reply) passed; a long tool chain
-  with reasoning enabled was not exercised.
+- **Reasoning replay across many turns** — the 8-tool-call run with thinking on
+  passed, but a session long enough to force compaction mid-loop was not run.
 - **Per-model rate limits** beyond the observed one: `kimi-k3.1-pro` answered
   `429 model_at_capacity` twice during the billed run and served the third
   attempt. That is a *model*-level serving limit, not the account's quota; the
@@ -317,3 +323,18 @@ deliberately excluded", alias-normalised.
 - **`reka-edge-2603` is the 16K-window model.** As a default it will compact
   early; the family guesser deliberately gives unknown `reka-edge-*` ids the same
   small window rather than a generous one.
+
+## License
+
+MIT — see [LICENSE](LICENSE). The plugin is not affiliated with Reka AI; it is a
+provider adapter for the public API at `api.reka.ai`.
+
+## Publishing checklist (kept here so it is not re-derived)
+
+- `npm run check` green against the linked host (typecheck + 88 offline tests).
+- `node scripts/gen-model-table.mjs --check` clean.
+- `git ls-files` contains 69 files, no `secret.env`, no `node_modules` symlink.
+- Tree and full history scanned for the real key, its first/last 8 characters, a
+  bare 64-hex literal and a literal `Bearer <value>`: none.
+- `private: true` stays until an npm release is actually intended; a git install
+  (`pi install git:github.com/…`) does not care about it.
