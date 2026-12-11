@@ -1,0 +1,1 @@
+{"error":{"message":"Unknown chat model 'no-such-model-xyz'; valid: deepseek41-flash, deepseek41-flash-20261017, ergo, glm5.3, glm5.3-flash, inkling-2-small, kimi-k3.1-pro, qwen3.6-27b, qwen3.8-27b, reka-edge-2603, reka-flash-3","type":"invalid_request_error","code":"model_not_found","param":"model"}}
