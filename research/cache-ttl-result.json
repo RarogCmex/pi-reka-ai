@@ -1,0 +1,470 @@
+{
+  "measuredAt": "2026-12-11T08:00:02.999Z",
+  "baseUrl": "https://api.reka.ai/v1",
+  "seed": "1796973591053-d6991a66-9c9e-45f9-9535-569b4c32a834",
+  "minutes": [
+    0,
+    2,
+    5,
+    10,
+    15,
+    20,
+    30,
+    40
+  ],
+  "models": [
+    "deepseek41-flash",
+    "glm5.3-flash",
+    "qwen3.8-27b"
+  ],
+  "rows": [
+    {
+      "model": "deepseek41-flash",
+      "minute": 0,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 0,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "verdict": "inconclusive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 0,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 2,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 2,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 2,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 3
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 5,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 5,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 5,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 3
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 10,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 10,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 10,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 3
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 15,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 15,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 15,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 3
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 20,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 20,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 20,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 30,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 30,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 30,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 40,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 40,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 40,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "alive"
+    }
+  ],
+  "alignment": [
+    {
+      "model": "deepseek41-flash",
+      "prompt": 4630,
+      "cached": 4608,
+      "floor128": 4608,
+      "match": true
+    },
+    {
+      "model": "deepseek41-flash",
+      "prompt": 10384,
+      "cached": 10368,
+      "floor128": 10368,
+      "match": true
+    },
+    {
+      "model": "deepseek41-flash",
+      "prompt": 20720,
+      "cached": 20608,
+      "floor128": 20608,
+      "match": true
+    }
+  ],
+  "summary": {
+    "deepseek41-flash": {
+      "lastAliveMinute": 40,
+      "firstExpiredMinute": null
+    },
+    "glm5.3-flash": {
+      "lastAliveMinute": 40,
+      "firstExpiredMinute": null
+    },
+    "qwen3.8-27b": {
+      "lastAliveMinute": 40,
+      "firstExpiredMinute": null
+    }
+  },
+  "billedCalls": 54,
+  "billedOutputTokens": 208,
+  "derivedCostUsd": 0.0000832
+}

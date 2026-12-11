@@ -22,7 +22,8 @@
     "check": "npm run typecheck && npm test",
     "live": "node live/check.ts",
     "live:billed": "node live/check.ts --billed",
-    "link": "node scripts/link-pi.mjs"
+    "link": "node scripts/link-pi.mjs",
+    "live:cache-ttl": "node live/cache-ttl.ts"
   },
   "pi": {
     "extensions": [

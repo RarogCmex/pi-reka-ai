@@ -137,10 +137,34 @@ FX rate to age, unlike the CNY/INR siblings.
   warming sends extra *billed* requests. A test asserts `promptCache ===
   undefined` for the whole catalog.
 
-Caching itself is automatic and was measured: a 1 741-token prefix repeated
-verbatim reported `cached_tokens: 1664` on the second call with no routing key,
-which is why `promptCacheKeyMode` is pinned to `disabled` — the field would be
-payload noise here.
+### Prompt cache: automatic, undocumented lifetime, measured
+
+The vendor documents the mechanism and nothing else (`docs.reka.ai/pricing.md`):
+"where a model supports prompt caching, repeated prompt prefixes are cached
+automatically and billed at the model's cached-input rate". A sweep of `pricing`,
+`resources/faqs`, `chat/overview`, `chat/models`, `chat/multimodal`, `overview`
+and `errors`, plus the whole OpenAPI definition, contains **no TTL, no eviction
+rule, no minimum prefix and no block size**.
+
+So it was measured (`live/cache-ttl.ts`, `npm run live:cache-ttl`; full method and
+raw table in `research/2026-12-11-cache-ttl.md`):
+
+| model | prompt | steady cache hit | alive at |
+| --- | ---: | ---: | --- |
+| `deepseek41-flash` | 7 916 | 7 808 | 2 → 40 min **and ≈50 min** |
+| `glm5.3-flash` | 10 043 | 9 216 | 2 → 40 min **and ≈50 min** |
+| `qwen3.8-27b` | 15 875 | 14 400 | 2 → 40 min **and ≈50 min** |
+
+**TTL ≥ 50 minutes**, no expiry inside the window; on the DeepSeek backend the hit
+is exactly `floor(prompt/128)*128` (verified at 4 630 / 10 384 / 20 720), so the
+cache is prefix-based with 128-token blocks. Population is *asynchronous* — a
+`glm5.3-flash` call can land cold one minute and hit the next, which is why no
+check in the suite asserts that any single repeat must hit.
+
+Consequence for the plugin: **`promptCache` stays unset**, because that is what
+makes pi's cache warmer eligible to send extra *billed* requests — and warming a
+cache that survives 50 minutes of idleness buys nothing. `promptCacheKeyMode`
+stays `"disabled"`: every hit above was obtained with no routing key.
 
 ## Cost view
 
@@ -200,6 +224,7 @@ endpoint must not lock a user out of their own plugin.
 | 2026-12-11 | real pi, multi-turn agent run with tools (`reka/deepseek41-flash`, `--thinking off`) | read → append → reply: `notes.txt` ended with `gamma`, answer matched the file |
 | 2026-12-11 | real pi, **diagnostic** agent run (`reka/deepseek41-flash`): a `calc.js` with `mul` written as `a+b` | 6 tool calls — `bash ls` → `read` ×2 → `bash node --test` (fails) → `edit` → `bash node --test` (passes); pi's own cost report for the turn: **$0.000385** (1 952 in / 541 out / 16 384 cache-read) |
 | 2026-12-11 | real pi, build-from-scratch agent run (`reka/deepseek41-flash`) | 3 tool calls (write ×2 + bash), 3/3 checks green on the first run, $0.00028 per turn |
+| 2026-12-11 | cache TTL probe, 3 models (54 calls, 577 078 input tokens of which 479 296 cached) | hits at every interval 2→40 min and again at ≈50 min; block = `floor(prompt/128)*128` verified at three sizes; ≈$0.0227 |
 
 Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 `research/probes/` (raw response bodies, including the dead cap-oracle sweep).
@@ -215,9 +240,13 @@ Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 - **Images** are measured on `qwen3.8-27b` only (it named the colour of a
   generated blue PNG; a text-only control rejected the same body with `400 … is
   not a multimodal model`). The other image-capable ids are the vendor's claim.
-- **The automatic prefix cache** is measured for `deepseek41-flash` (1 741-token
-  prefix, `cached_tokens: 1664` on the repeat). Its TTL and its block size are
-  not measured, and nothing here depends on them.
+- **The cache TTL** is a lower bound, not an exact value: every probe inside
+  0–50 minutes hit, so the real lifetime is *at least* 50 minutes. A resumed run
+  at 90/120/180/240 minutes writes `research/cache-ttl-resume-*.json`; read the
+  newest file for the current bound.
+- **The block size** is 128 tokens on the DeepSeek backend only. `qwen3.8-27b`
+  reported 14 400 of 15 875 — a different alignment. Nothing in the plugin
+  depends on it.
 - **Per-model rate limits.** The listing's `capacity` block describes fleet
   headroom, not an account quota; the real per-account limit lives in the Reka
   console.
