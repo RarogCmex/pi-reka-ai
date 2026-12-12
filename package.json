@@ -32,7 +32,8 @@
     "live:billed": "node live/check.ts --billed",
     "link": "node scripts/link-pi.mjs",
     "live:cache-ttl": "node live/cache-ttl.ts",
-    "live:cache-ttl-grid": "node live/cache-ttl-grid.ts"
+    "live:cache-ttl-grid": "node live/cache-ttl-grid.ts",
+    "live:compaction": "node live/compaction.ts"
   },
   "pi": {
     "extensions": [

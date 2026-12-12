@@ -250,6 +250,7 @@ endpoint must not lock a user out of their own plugin.
 | 2026-12-11 | cache lifetime, 3 models (54 calls, 577 078 input, 479 296 cached) | hits at 0/2/5/10/15/20/30/40/50 min; block = `floor(prompt/128)*128` at three sizes; ≈$0.0227 |
 | 2026-12-12 | cache grid bisection 45/60/70/80 min × 3 models (46 calls, 384 867 input, 135 168 cached) | `glm5.3-flash` hit at all four; `qwen3.8-27b` hit 45/60, missed 70/80; `deepseek41-flash` missed 45, inconclusive 60/70, hit 80 → best-effort, no gateway-wide TTL; ≈$0.029 |
 | 2026-12-12 | routing check: 5 consecutive calls on a warm prefix, 2 prefixes per model | `deepseek41-flash` 5/5 and 5/5, `glm5.3-flash` 4/5 and 4/5 — a warm prefix can miss on a single request |
+| 2026-12-12 | **auto-compaction mid tool-loop** (`npm run live:compaction`, RPC session, window lowered to 9K so the threshold lands in a 6-step loop) | two `threshold` compactions (summaries 1 499 / 1 663 chars) between tool calls; the steps after them still ran in order, a second prompt answered `SECRET-MARKER-42` from the compacted context, file correct; 7 calls, $0.000494 |
 
 Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 `research/probes/` (raw response bodies, including the dead cap-oracle sweep).
@@ -276,8 +277,10 @@ Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 - **Per-model rate limits.** The listing's `capacity` block describes fleet
   headroom, not an account quota; the real per-account limit lives in the Reka
   console.
-- **Reasoning replay across many turns** — the 8-tool-call run with thinking on
-  passed, but a session long enough to force compaction mid-loop was not run.
+- **Reasoning replay across a real context overflow** — compaction mid-loop is
+  proven (`npm run live:compaction`), but the *overflow* path (a request that the
+  gateway rejects with `context_length_exceeded`, followed by compact-and-retry)
+  was only exercised by pi's own code path, not by this plugin's live harness.
 - **Per-model rate limits** beyond the observed one: `kimi-k3.1-pro` answered
   `429 model_at_capacity` twice during the billed run and served the third
   attempt. That is a *model*-level serving limit, not the account's quota; the
