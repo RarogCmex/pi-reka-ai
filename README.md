@@ -251,6 +251,7 @@ endpoint must not lock a user out of their own plugin.
 | 2026-12-12 | cache grid bisection 45/60/70/80 min × 3 models (46 calls, 384 867 input, 135 168 cached) | `glm5.3-flash` hit at all four; `qwen3.8-27b` hit 45/60, missed 70/80; `deepseek41-flash` missed 45, inconclusive 60/70, hit 80 → best-effort, no gateway-wide TTL; ≈$0.029 |
 | 2026-12-12 | routing check: 5 consecutive calls on a warm prefix, 2 prefixes per model | `deepseek41-flash` 5/5 and 5/5, `glm5.3-flash` 4/5 and 4/5 — a warm prefix can miss on a single request |
 | 2026-12-12 | **auto-compaction mid tool-loop** (`npm run live:compaction`, RPC session, window lowered to 9K so the threshold lands in a 6-step loop) | two `threshold` compactions (summaries 1 499 / 1 663 chars) between tool calls; the steps after them still ran in order, a second prompt answered `SECRET-MARKER-42` from the compacted context, file correct; 7 calls, $0.000494 |
+| 2026-12-12 | **gateway overflow → compact-and-retry** (`npm run live:overflow`, `reka-edge-2603`'s real 16K window, pi-side window raised so the provider does the rejecting) | two `overflow` compactions (summary 1 475 chars); the gateway's shared-budget wording — `'max_tokens' … is too large: 4096 … maximum context length is 16384 tokens … 15934 input tokens` — is recognised by pi and the session kept answering (6 turns); 8 calls, $0.000852 |
 
 Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 `research/probes/` (raw response bodies, including the dead cap-oracle sweep).
@@ -277,10 +278,12 @@ Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 - **Per-model rate limits.** The listing's `capacity` block describes fleet
   headroom, not an account quota; the real per-account limit lives in the Reka
   console.
-- **Reasoning replay across a real context overflow** — compaction mid-loop is
-  proven (`npm run live:compaction`), but the *overflow* path (a request that the
-  gateway rejects with `context_length_exceeded`, followed by compact-and-retry)
-  was only exercised by pi's own code path, not by this plugin's live harness.
+- **Very long sessions** — compaction is proven on both paths (threshold between
+  tool calls, and gateway overflow followed by compact-and-retry), but a session
+  long enough to compact many times and drift was not run.
+- **Answer quality on the small model** — `reka-edge-2603` reasons about images
+  and video; the text it returns in the overflow harness is not graded, and the
+  check asserts the mechanism, not the prose.
 - **Per-model rate limits** beyond the observed one: `kimi-k3.1-pro` answered
   `429 model_at_capacity` twice during the billed run and served the third
   attempt. That is a *model*-level serving limit, not the account's quota; the

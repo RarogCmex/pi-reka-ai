@@ -33,7 +33,8 @@
     "link": "node scripts/link-pi.mjs",
     "live:cache-ttl": "node live/cache-ttl.ts",
     "live:cache-ttl-grid": "node live/cache-ttl-grid.ts",
-    "live:compaction": "node live/compaction.ts"
+    "live:compaction": "node live/compaction.ts",
+    "live:overflow": "node live/overflow.ts"
   },
   "pi": {
     "extensions": [
