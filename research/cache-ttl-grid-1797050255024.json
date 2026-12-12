@@ -1,0 +1,276 @@
+{
+  "measuredAt": "2026-12-12T05:57:40.214Z",
+  "baseUrl": "https://api.reka.ai/v1",
+  "runSeed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f",
+  "minutes": [
+    45,
+    60,
+    70,
+    80
+  ],
+  "models": [
+    "deepseek41-flash",
+    "glm5.3-flash",
+    "qwen3.8-27b"
+  ],
+  "cells": [
+    {
+      "model": "deepseek41-flash",
+      "minute": 45,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-deepseek41-flash-45",
+      "warmPrompt": 9419
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 60,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-deepseek41-flash-60",
+      "warmPrompt": 9419
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 70,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-deepseek41-flash-70",
+      "warmPrompt": 9419
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 80,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-deepseek41-flash-80",
+      "warmPrompt": 9419
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 45,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-glm5.3-flash-45",
+      "warmPrompt": 11560
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 60,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-glm5.3-flash-60",
+      "warmPrompt": 11560
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 70,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-glm5.3-flash-70",
+      "warmPrompt": 11560
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 80,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-glm5.3-flash-80",
+      "warmPrompt": 11560
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 45,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-qwen3.8-27b-45",
+      "warmPrompt": 18867
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 60,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-qwen3.8-27b-60",
+      "warmPrompt": 18867
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 70,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-qwen3.8-27b-70",
+      "warmPrompt": 18867
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 80,
+      "seed": "1797050255024-22d88e15-7ee6-4ce1-a85b-93571c620f4f-qwen3.8-27b-80",
+      "warmPrompt": 18867
+    }
+  ],
+  "verdicts": [
+    {
+      "model": "deepseek41-flash",
+      "minute": 45,
+      "probe": {
+        "status": 200,
+        "prompt": 9419,
+        "cached": 0
+      },
+      "control": {
+        "status": 200,
+        "prompt": 9440,
+        "cached": 9344
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 45,
+      "probe": {
+        "status": 200,
+        "prompt": 11560,
+        "cached": 11520
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 45,
+      "probe": {
+        "status": 200,
+        "prompt": 18867,
+        "cached": 17600
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 60,
+      "probe": {
+        "status": 200,
+        "prompt": 9419,
+        "cached": 0
+      },
+      "control": {
+        "status": 200,
+        "prompt": 9439,
+        "cached": 0
+      },
+      "verdict": "inconclusive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 60,
+      "probe": {
+        "status": 200,
+        "prompt": 11560,
+        "cached": 11520
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 60,
+      "probe": {
+        "status": 200,
+        "prompt": 18867,
+        "cached": 17600
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 70,
+      "probe": {
+        "status": 200,
+        "prompt": 9419,
+        "cached": 0
+      },
+      "control": {
+        "status": 200,
+        "prompt": 9439,
+        "cached": 0
+      },
+      "verdict": "inconclusive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 70,
+      "probe": {
+        "status": 200,
+        "prompt": 11560,
+        "cached": 11520
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 70,
+      "probe": {
+        "status": 200,
+        "prompt": 18867,
+        "cached": 0
+      },
+      "control": {
+        "status": 200,
+        "prompt": 18892,
+        "cached": 17600
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 80,
+      "probe": {
+        "status": 200,
+        "prompt": 9419,
+        "cached": 9344
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 80,
+      "probe": {
+        "status": 200,
+        "prompt": 11560,
+        "cached": 11520
+      },
+      "control": null,
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 80,
+      "probe": {
+        "status": 200,
+        "prompt": 18867,
+        "cached": 0
+      },
+      "control": {
+        "status": 200,
+        "prompt": 18889,
+        "cached": 17600
+      },
+      "verdict": "expired"
+    }
+  ],
+  "summary": {
+    "deepseek41-flash": {
+      "alive": [
+        80
+      ],
+      "expired": [
+        45
+      ]
+    },
+    "glm5.3-flash": {
+      "alive": [
+        45,
+        60,
+        70,
+        80
+      ],
+      "expired": []
+    },
+    "qwen3.8-27b": {
+      "alive": [
+        45,
+        60
+      ],
+      "expired": [
+        70,
+        80
+      ]
+    }
+  },
+  "billedCalls": 46,
+  "billedInputTokens": 610350,
+  "billedOutputTokens": 165
+}
