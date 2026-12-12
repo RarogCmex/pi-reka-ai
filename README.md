@@ -161,19 +161,27 @@ raw table in `research/2026-12-11-cache-ttl.md`):
 | `glm5.3-flash` | 10 043 | 9 216 | 2 → 40 min **and ≈50 min** |
 | `qwen3.8-27b` | 15 875 | 14 400 | 2 → 40 min **and ≈50 min** |
 
-**TTL is between 50 and 90 minutes.** Nothing expired in 0–50 minutes; at t=90 all
-three models missed while their controls hit. On the DeepSeek backend the hit is
-exactly `floor(prompt/128)*128` (verified at 4 630 / 10 384 / 20 720), so the
-cache is prefix-based with 128-token blocks. Population is *asynchronous* — a
-`glm5.3-flash` call can land cold one minute and hit the next, which is why no
-check in the suite asserts that any single repeat must hit.
+The honest summary is a floor plus a caveat, not a number:
 
-The first extended run also taught a method lesson worth keeping: after a miss it
-fired a control call on the *same* prefix, which re-warmed the cell — later
-"alive" rows measured the gap since that control, not the original lifetime.
-`live/cache-ttl-grid.ts` (one independent prefix per model × minute, probed
-exactly once, lazy disposable control) is the corrected measurement; its grid at
-45/60/70/80 minutes narrows the interval inside 50–90.
+- **a prefix untouched for ~50 minutes still hit on every model** (0/2/5/10/15/20/30/40/50 min all hit);
+- at 90 minutes every model missed while its control hit;
+- inside 50–90 minutes the answers disagree **by backend**, and on one of them they are not monotonic at all: `qwen3.8-27b` hit at 45 and 60 and missed at 70 and 80, `glm5.3-flash` hit at all four, `deepseek41-flash` missed at 45 and hit at 80.
+
+That is because the cache is **best-effort**, not a contract. Five consecutive
+calls on a warm prefix measured 5/5 hits on `deepseek41-flash` and **4/5** on
+`glm5.3-flash` — one request in five can land on a node that does not hold the
+prefix, population is asynchronous, eviction is never signalled. On the DeepSeek
+backend a hit is exactly `floor(prompt/128)*128` (verified at 4 630 / 10 384 /
+20 720), so the cache is prefix-keyed with 128-token blocks.
+
+Consequences, and they are the whole point: no test asserts that a repeat must
+hit, no feature depends on a hit, nothing schedules warmth, and pi's cost view
+simply prices whatever `cached_tokens` the gateway reports.
+
+Two method lessons are recorded in `research/2026-12-11-cache-ttl.md` so they are
+not re-learned: a control call on the **same** prefix re-warms the cell it just
+measured (the first extended run made "TTL" look like it came back at t=120), and
+a single miss proves nothing — five in a row is the smallest honest sample.
 
 Consequence for the plugin: **`promptCache` stays unset**, because that is what
 makes pi's cache warmer eligible to send extra *billed* requests — and warming a
@@ -239,7 +247,9 @@ endpoint must not lock a user out of their own plugin.
 | 2026-12-11 | real pi, **diagnostic** agent run (`reka/deepseek41-flash`): a `calc.js` with `mul` written as `a+b` | 6 tool calls — `bash ls` → `read` ×2 → `bash node --test` (fails) → `edit` → `bash node --test` (passes); pi's own cost report for the turn: **$0.000385** (1 952 in / 541 out / 16 384 cache-read) |
 | 2026-12-11 | real pi, build-from-scratch agent run (`reka/deepseek41-flash`) | 3 tool calls (write ×2 + bash), 3/3 checks green on the first run, $0.00028 per turn |
 | 2026-12-11 | real pi, **8-tool-call agent run with thinking on** (`reka/glm5.3-flash`, resolved level `medium`) | read ×4 → bash (`node --test`, fails) → edit `src/util.js` → bash (green) → write `TODO.md`; 17 messages, 13 746 in / 944 out / 11 520 cache-read, **$0.001831**; the model rewrote `slugify` and noted *why* the slice order mattered |
-| 2026-12-11 | cache TTL probe, 3 models (54 calls, 577 078 input tokens of which 479 296 cached) | hits at every interval 2→40 min and again at ≈50 min; block = `floor(prompt/128)*128` verified at three sizes; ≈$0.0227 |
+| 2026-12-11 | cache lifetime, 3 models (54 calls, 577 078 input, 479 296 cached) | hits at 0/2/5/10/15/20/30/40/50 min; block = `floor(prompt/128)*128` at three sizes; ≈$0.0227 |
+| 2026-12-12 | cache grid bisection 45/60/70/80 min × 3 models (46 calls, 384 867 input, 135 168 cached) | `glm5.3-flash` hit at all four; `qwen3.8-27b` hit 45/60, missed 70/80; `deepseek41-flash` missed 45, inconclusive 60/70, hit 80 → best-effort, no gateway-wide TTL; ≈$0.029 |
+| 2026-12-12 | routing check: 5 consecutive calls on a warm prefix, 2 prefixes per model | `deepseek41-flash` 5/5 and 5/5, `glm5.3-flash` 4/5 and 4/5 — a warm prefix can miss on a single request |
 
 Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 `research/probes/` (raw response bodies, including the dead cap-oracle sweep).
@@ -255,10 +265,11 @@ Probe evidence lives in `research/2026-12-11-reka-probe-notes.md` and
 - **Images** are measured on `qwen3.8-27b` only (it named the colour of a
   generated blue PNG; a text-only control rejected the same body with `400 … is
   not a multimodal model`). The other image-capable ids are the vendor's claim.
-- **The cache TTL** is a lower bound, not an exact value: every probe inside
-  0–50 minutes hit, so the real lifetime is *at least* 50 minutes. A resumed run
-  at 90/120/180/240 minutes writes `research/cache-ttl-resume-*.json`; read the
-  newest file for the current bound.
+- **The cache lifetime** is a floor, not an exact value, because the cache is
+  best-effort: ~50 minutes of idleness always hit; past that the answer differs
+  per backend and is not monotonic. Raw matrices are in
+  `research/cache-ttl-result.json`, `research/cache-ttl-resume-*.json` and
+  `research/cache-ttl-grid-*.json`.
 - **The block size** is 128 tokens on the DeepSeek backend only. `qwen3.8-27b`
   reported 14 400 of 15 875 — a different alignment. Nothing in the plugin
   depends on it.
