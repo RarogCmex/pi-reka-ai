@@ -161,11 +161,19 @@ raw table in `research/2026-12-11-cache-ttl.md`):
 | `glm5.3-flash` | 10 043 | 9 216 | 2 → 40 min **and ≈50 min** |
 | `qwen3.8-27b` | 15 875 | 14 400 | 2 → 40 min **and ≈50 min** |
 
-**TTL ≥ 50 minutes**, no expiry inside the window; on the DeepSeek backend the hit
-is exactly `floor(prompt/128)*128` (verified at 4 630 / 10 384 / 20 720), so the
+**TTL is between 50 and 90 minutes.** Nothing expired in 0–50 minutes; at t=90 all
+three models missed while their controls hit. On the DeepSeek backend the hit is
+exactly `floor(prompt/128)*128` (verified at 4 630 / 10 384 / 20 720), so the
 cache is prefix-based with 128-token blocks. Population is *asynchronous* — a
 `glm5.3-flash` call can land cold one minute and hit the next, which is why no
 check in the suite asserts that any single repeat must hit.
+
+The first extended run also taught a method lesson worth keeping: after a miss it
+fired a control call on the *same* prefix, which re-warmed the cell — later
+"alive" rows measured the gap since that control, not the original lifetime.
+`live/cache-ttl-grid.ts` (one independent prefix per model × minute, probed
+exactly once, lazy disposable control) is the corrected measurement; its grid at
+45/60/70/80 minutes narrows the interval inside 50–90.
 
 Consequence for the plugin: **`promptCache` stays unset**, because that is what
 makes pi's cache warmer eligible to send extra *billed* requests — and warming a

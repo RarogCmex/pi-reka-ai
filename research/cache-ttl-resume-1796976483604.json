@@ -1,0 +1,240 @@
+{
+  "measuredAt": "2026-12-11T12:00:08.399Z",
+  "baseUrl": "https://api.reka.ai/v1",
+  "seed": "1796973591053-d6991a66-9c9e-45f9-9535-569b4c32a834",
+  "minutes": [
+    90,
+    120,
+    180,
+    240
+  ],
+  "models": [
+    "deepseek41-flash",
+    "glm5.3-flash",
+    "qwen3.8-27b"
+  ],
+  "rows": [
+    {
+      "model": "deepseek41-flash",
+      "minute": 90,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 90,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 90,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 120,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 120,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 120,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 180,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 180,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 180,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 0,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 2
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "deepseek41-flash",
+      "minute": 240,
+      "probe": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "control": {
+        "status": 200,
+        "prompt": 7916,
+        "cached": 7808,
+        "out": 2
+      },
+      "verdict": "alive"
+    },
+    {
+      "model": "glm5.3-flash",
+      "minute": 240,
+      "probe": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 0,
+        "out": 8
+      },
+      "control": {
+        "status": 200,
+        "prompt": 10043,
+        "cached": 9216,
+        "out": 8
+      },
+      "verdict": "expired"
+    },
+    {
+      "model": "qwen3.8-27b",
+      "minute": 240,
+      "probe": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 0,
+        "out": 3
+      },
+      "control": {
+        "status": 200,
+        "prompt": 15875,
+        "cached": 14400,
+        "out": 3
+      },
+      "verdict": "expired"
+    }
+  ],
+  "alignment": [],
+  "summary": {
+    "deepseek41-flash": {
+      "lastAliveMinute": 240,
+      "firstExpiredMinute": 90
+    },
+    "glm5.3-flash": {
+      "lastAliveMinute": 120,
+      "firstExpiredMinute": 90
+    },
+    "qwen3.8-27b": {
+      "lastAliveMinute": null,
+      "firstExpiredMinute": 90
+    }
+  },
+  "billedCalls": 24,
+  "billedOutputTokens": 98,
+  "derivedCostUsd": 0.0000392
+}
